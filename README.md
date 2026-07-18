@@ -35,7 +35,7 @@ This template is for builders who want the fastest path from GitHub to a running
 - **Persistent runtime data:** Docker volume mounted at `/app/data`, where OpenConnector stores `connect.sqlite`.
 - **OAuth-ready public origin:** `OOMOL_CONNECT_ORIGIN` is wired to the Coolify service URL so provider callbacks resolve correctly.
 - **Agent-safe operations:** configure allowlists, blocklists, runtime tokens, JWT validation, transit file limits, and audit retention from environment variables.
-- **Minimal build risk:** the Dockerfile wraps the official GHCR image by default, so deployments avoid cloning/building the full monorepo unless you choose a custom image tag.
+- **Minimal build risk:** the Compose file pulls the official GHCR image by default, so deployments avoid cloning/building the full monorepo unless you intentionally customize the image.
 
 ## What You Get
 
@@ -81,7 +81,7 @@ For production, save the generated admin token and encryption key in a password 
 
 ```bash
 cp .env.example .env
-docker compose --env-file .env up --build
+docker compose --env-file .env up
 ```
 
 Open:
@@ -166,6 +166,8 @@ OPEN_CONNECTOR_IMAGE=ghcr.io/oomol-lab/open-connector:v1.2.0
 ```
 
 Use `tip` only when you intentionally want the newest upstream `main` build.
+
+The included `Dockerfile` is a lightweight wrapper for teams that want to build and label their own derivative image. The one-click Coolify path uses the published OpenConnector image directly through `docker-compose.yaml`.
 
 ## Repository Structure
 

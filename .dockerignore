@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.*
+README.md
+*.md
+assets
+node_modules
+.DS_Store
+Thumbs.db

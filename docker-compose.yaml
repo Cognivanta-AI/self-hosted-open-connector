@@ -1,24 +1,26 @@
 services:
   openconnector:
-    image: ${OPEN_CONNECTOR_IMAGE:-ghcr.io/oomol-lab/open-connector:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
     restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       SERVICE_URL_OPENCONNECTOR_3000: ${SERVICE_URL_OPENCONNECTOR_3000:-}
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      PORT: "3000"
-      OOMOL_CONNECT_DATA_DIR: /app/data
-      OOMOL_CONNECT_ORIGIN: ${OOMOL_CONNECT_ORIGIN:-${SERVICE_URL_OPENCONNECTOR_3000:-http://localhost:3000}}
-      OOMOL_CONNECT_ENCRYPTION_KEY: ${OOMOL_CONNECT_ENCRYPTION_KEY:-${SERVICE_REALBASE64_64_OPENCONNECTOR:-change-this-encryption-key-before-production}}
-      OOMOL_CONNECT_ADMIN_TOKEN: ${OOMOL_CONNECT_ADMIN_TOKEN:-${SERVICE_PASSWORD_64_OPENCONNECTOR:-change-this-admin-token-before-production}}
-      OOMOL_CONNECT_RUNTIME_TOKEN: ${OOMOL_CONNECT_RUNTIME_TOKEN:-}
+      OOMOL_CONNECT_ORIGIN: ${OOMOL_CONNECT_ORIGIN:-${SERVICE_URL_OPENCONNECTOR_3000:?Set the OpenConnector HTTPS origin}}
+      OOMOL_CONNECT_ENCRYPTION_KEY: ${OOMOL_CONNECT_ENCRYPTION_KEY:-${SERVICE_REALBASE64_64_OPENCONNECTOR:?Set the OpenConnector encryption key}}
+      OOMOL_CONNECT_ADMIN_TOKEN: ${OOMOL_CONNECT_ADMIN_TOKEN:-${SERVICE_PASSWORD_64_OPENCONNECTOR:?Set the OpenConnector admin token}}
+      OOMOL_CONNECT_RUNTIME_TOKEN: ${OOMOL_CONNECT_RUNTIME_TOKEN:-${SERVICE_PASSWORD_64_OPENCONNECTORRUNTIME:?Set the OpenConnector runtime token}}
       OOMOL_CONNECT_JWKS_URI: ${OOMOL_CONNECT_JWKS_URI:-}
       OOMOL_CONNECT_JWT_ISSUER: ${OOMOL_CONNECT_JWT_ISSUER:-}
       OOMOL_CONNECT_JWT_AUDIENCE: ${OOMOL_CONNECT_JWT_AUDIENCE:-}
       OOMOL_CONNECT_ALLOWED_ACTIONS: ${OOMOL_CONNECT_ALLOWED_ACTIONS:-}
       OOMOL_CONNECT_BLOCKED_ACTIONS: ${OOMOL_CONNECT_BLOCKED_ACTIONS:-}
       OOMOL_CONNECT_ALLOWED_PROXIES: ${OOMOL_CONNECT_ALLOWED_PROXIES:-}
-      OOMOL_CONNECT_BLOCKED_PROXIES: ${OOMOL_CONNECT_BLOCKED_PROXIES:-}
+      OOMOL_CONNECT_BLOCKED_PROXIES: ${OOMOL_CONNECT_BLOCKED_PROXIES-*}
       OOMOL_CONNECT_ALLOW_PRIVATE_NETWORK: ${OOMOL_CONNECT_ALLOW_PRIVATE_NETWORK:-false}
       OOMOL_CONNECT_TRANSIT_FILE_TTL_SECONDS: ${OOMOL_CONNECT_TRANSIT_FILE_TTL_SECONDS:-86400}
       OOMOL_CONNECT_TRANSIT_FILE_MAX_BYTES: ${OOMOL_CONNECT_TRANSIT_FILE_MAX_BYTES:-104857600}
@@ -27,15 +29,7 @@ services:
       - openconnector-data:/app/data
     expose:
       - "3000"
-    ports:
-      - "${OPEN_CONNECTOR_HOST_BIND:-127.0.0.1}:${OPEN_CONNECTOR_PORT:-3000}:3000"
-    healthcheck:
-      test: ["CMD", "node", "scripts/healthcheck.ts"]
-      interval: 30s
-      timeout: 5s
-      start_period: 20s
-      retries: 3
 
 volumes:
   openconnector-data:
-    name: ${OPEN_CONNECTOR_VOLUME_NAME:-openconnector-data}
+    name: ${OPEN_CONNECTOR_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_openconnector-data}

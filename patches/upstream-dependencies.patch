@@ -1,0 +1,338 @@
+--- a/package.json
++++ b/package.json
+@@ -35,7 +35,7 @@
+     "@aws-sdk/client-s3": "^3.1151.0",
+     "@cfworker/json-schema": "^4.1.1",
+     "@cloudflare/workers-oauth-provider": "^1.2.3",
+-    "@hono/node-server": "^2.1.5",
++    "@hono/node-server": "2.1.6",
+     "@modelcontextprotocol/client": "^2.3.1",
+     "@modelcontextprotocol/server": "^2.3.1",
+     "@noble/hashes": "^2.4.0",
+@@ -43,21 +43,21 @@
+     "ali-oss": "^6.23.0",
+     "busboy": "^1.6.0",
+     "fast-xml-builder": "^1.3.1",
+-    "fast-xml-parser": "^5.11.2",
++    "fast-xml-parser": "5.12.1",
+     "fast-xml-validator": "^1.4.2",
+     "fflate": "^0.8.3",
+-    "hono": "^4.13.13",
++    "hono": "4.13.16",
+     "iconv-lite": "^0.7.3",
+     "imapflow": "^2.4.0",
+     "jose": "^6.2.12",
+-    "mailparser": "^3.9.38",
++    "mailparser": "3.9.43",
+     "mdast-util-from-markdown": "^2.1.0",
+     "mdast-util-gfm": "^3.1.0",
+     "mdast-util-to-markdown": "^2.2.0",
+     "micromark-extension-gfm": "^3.0.0",
+     "minisearch": "^7.2.0",
+     "mqtt": "^5.16.0",
+-    "nodemailer": "^10.1.0",
++    "nodemailer": "10.1.4",
+     "pg": "^8.23.1",
+     "pino": "^10.4.0",
+     "rss-parser": "^3.13.0",
+@@ -96,5 +96,10 @@
+     "workerd@1.20261006.1": true,
+     "cpu-features@0.0.10": true,
+     "ssh2@1.17.0": true
++  },
++  "overrides": {
++    "qs": "6.16.1",
++    "ws": "8.23.0",
++    "cross-spawn": "7.1.1"
+   }
+ }
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -16,7 +16,7 @@
+         "@aws-sdk/client-s3": "^3.1151.0",
+         "@cfworker/json-schema": "^4.1.1",
+         "@cloudflare/workers-oauth-provider": "^1.2.3",
+-        "@hono/node-server": "^2.1.5",
++        "@hono/node-server": "2.1.6",
+         "@modelcontextprotocol/client": "^2.3.1",
+         "@modelcontextprotocol/server": "^2.3.1",
+         "@noble/hashes": "^2.4.0",
+@@ -24,21 +24,21 @@
+         "ali-oss": "^6.23.0",
+         "busboy": "^1.6.0",
+         "fast-xml-builder": "^1.3.1",
+-        "fast-xml-parser": "^5.11.2",
++        "fast-xml-parser": "5.12.1",
+         "fast-xml-validator": "^1.4.2",
+         "fflate": "^0.8.3",
+-        "hono": "^4.13.13",
++        "hono": "4.13.16",
+         "iconv-lite": "^0.7.3",
+         "imapflow": "^2.4.0",
+         "jose": "^6.2.12",
+-        "mailparser": "^3.9.38",
++        "mailparser": "3.9.43",
+         "mdast-util-from-markdown": "^2.1.0",
+         "mdast-util-gfm": "^3.1.0",
+         "mdast-util-to-markdown": "^2.2.0",
+         "micromark-extension-gfm": "^3.0.0",
+         "minisearch": "^7.2.0",
+         "mqtt": "^5.16.0",
+-        "nodemailer": "^10.1.0",
++        "nodemailer": "10.1.4",
+         "pg": "^8.23.1",
+         "pino": "^10.4.0",
+         "rss-parser": "^3.13.0",
+@@ -1142,9 +1142,9 @@
+       "license": "MIT"
+     },
+     "node_modules/@hono/node-server": {
+-      "version": "2.1.5",
+-      "resolved": "https://registry.npmjs.org/@hono/node-server/-/node-server-2.1.5.tgz",
+-      "integrity": "sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q==",
++      "version": "2.1.6",
++      "resolved": "https://registry.npmjs.org/@hono/node-server/-/node-server-2.1.6.tgz",
++      "integrity": "sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==",
+       "license": "MIT",
+       "engines": {
+         "node": ">=20"
+@@ -5399,9 +5399,9 @@
+       }
+     },
+     "node_modules/cross-spawn": {
+-      "version": "7.0.6",
+-      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+-      "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
++      "version": "7.1.1",
++      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.1.tgz",
++      "integrity": "sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==",
+       "license": "MIT",
+       "dependencies": {
+         "path-key": "^3.1.0",
+@@ -6048,9 +6048,9 @@
+       }
+     },
+     "node_modules/fast-xml-builder": {
+-      "version": "1.3.1",
+-      "resolved": "https://registry.npmjs.org/fast-xml-builder/-/fast-xml-builder-1.3.1.tgz",
+-      "integrity": "sha512-pIM/1n3ntFXKYrUZwW7QCK0gAW7XY+wzj1YMIV3tLDvPj/V+zTGJK5e3/4WJfwj0qWw2ElNXiTixda/R+3YSug==",
++      "version": "1.3.2",
++      "resolved": "https://registry.npmjs.org/fast-xml-builder/-/fast-xml-builder-1.3.2.tgz",
++      "integrity": "sha512-OX91VSlShLPDgRZV7tk/YQ4l8tT75QziF5Ixg8g4PFbCVPjuTWwN+yQfAxLJ0dufJpprdOd6HlM74Jhd39TcBQ==",
+       "funding": [
+         {
+           "type": "github",
+@@ -6064,9 +6064,9 @@
+       }
+     },
+     "node_modules/fast-xml-parser": {
+-      "version": "5.11.2",
+-      "resolved": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.11.2.tgz",
+-      "integrity": "sha512-R9iDuNrQYeQut46cn2r2wHKn4HYzVDvDm5J1wW+koZewykv0yuO2HChTYeZtrULyHIDM9cj9TUXloCsueCQUog==",
++      "version": "5.12.1",
++      "resolved": "https://registry.npmjs.org/fast-xml-parser/-/fast-xml-parser-5.12.1.tgz",
++      "integrity": "sha512-wR8dO/fx+z8C5exuem1e7BKOWvjsuzvjS/tvA/Xu3Z1zQqJGcXrPzXbcAiaMgp2KjreEROcTkmnnisrcmJ2hYQ==",
+       "funding": [
+         {
+           "type": "github",
+@@ -6075,11 +6075,11 @@
+       ],
+       "license": "MIT",
+       "dependencies": {
+-        "@nodable/entities": "^3.0.1",
+-        "fast-xml-builder": "^1.2.0",
+-        "is-unsafe": "^2.0.0",
++        "@nodable/entities": "^3.1.0",
++        "fast-xml-builder": "^1.3.2",
++        "is-unsafe": "^2.0.3",
+         "path-expression-matcher": "^1.6.2",
+-        "strnum": "^2.4.2",
++        "strnum": "^2.5.1",
+         "xml-naming": "^0.3.0"
+       },
+       "bin": {
+@@ -6294,9 +6294,9 @@
+       "license": "MIT"
+     },
+     "node_modules/hono": {
+-      "version": "4.13.13",
+-      "resolved": "https://registry.npmjs.org/hono/-/hono-4.13.13.tgz",
+-      "integrity": "sha512-CQ46U0ZkAGmbT/4UxdzzGJpacP2IeKgY4a5/tOI9AABbpOMfK739wfDXmv1usCk+3RkKj1hQy4/fjhiwa2xlrA==",
++      "version": "4.13.16",
++      "resolved": "https://registry.npmjs.org/hono/-/hono-4.13.16.tgz",
++      "integrity": "sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==",
+       "license": "MIT",
+       "engines": {
+         "node": ">=16.9.0"
+@@ -6508,9 +6508,9 @@
+       }
+     },
+     "node_modules/is-unsafe": {
+-      "version": "2.0.2",
+-      "resolved": "https://registry.npmjs.org/is-unsafe/-/is-unsafe-2.0.2.tgz",
+-      "integrity": "sha512-HgbIHPBH0KHHCcjLfGsCvhtPTVxjaAZlXjwdz7/GQC40SjSe4sfQsar8J5VFo8JOSbarkpV0OLG95bbaNd9aAQ==",
++      "version": "2.0.3",
++      "resolved": "https://registry.npmjs.org/is-unsafe/-/is-unsafe-2.0.3.tgz",
++      "integrity": "sha512-ZBllczCCO267vgdFb6Tq3pv+LhHaCiGMdr+ZsuL+OopruAg7S+3ZDs1vD0RPC0uSrkjzbraxaGjtX1YBxjPeFQ==",
+       "funding": [
+         {
+           "type": "github",
+@@ -6947,19 +6947,19 @@
+       }
+     },
+     "node_modules/mailparser": {
+-      "version": "3.9.38",
+-      "resolved": "https://registry.npmjs.org/mailparser/-/mailparser-3.9.38.tgz",
+-      "integrity": "sha512-CeSx2cx6MgFzuFPx2bnyGNmJABiMWvGJbrotOv6Ve47aQhlfCHO7cGd2CJHGVC3klfWjjcJ9itXDOdj2xXZFYg==",
++      "version": "3.9.43",
++      "resolved": "https://registry.npmjs.org/mailparser/-/mailparser-3.9.43.tgz",
++      "integrity": "sha512-SAmWRaP4fV4ekdG0RfSFSqwWmAiQgQH2bzJ6RksFHfVS86rOSbKr093fTAD10UZgcReLPLpyhMl6hlZmFzhdQw==",
+       "license": "MIT",
+       "dependencies": {
+-        "@zone-eu/mailsplit": "5.4.20",
++        "@zone-eu/mailsplit": "5.4.25",
+         "encoding-japanese": "2.4.0",
+         "he": "1.2.0",
+         "html-to-text": "10.0.1",
+         "iconv-lite": "0.7.3",
+-        "libmime": "5.4.7",
++        "libmime": "5.4.9",
+         "linkify-it": "5.0.2",
+-        "nodemailer": "10.1.0",
++        "nodemailer": "10.1.4",
+         "punycode.js": "2.3.1",
+         "tlds": "1.261.0"
+       },
+@@ -6967,6 +6967,41 @@
+         "node": ">=20.0.0"
+       }
+     },
++    "node_modules/mailparser/node_modules/@zone-eu/mailsplit": {
++      "version": "5.4.25",
++      "resolved": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.25.tgz",
++      "integrity": "sha512-cxrz8950Pzg/kFj5fP6pOEOYHbRlWvST6hb1XiJ6eMn4cSyMk9R+Gby8dUYmg+6AB9T/PTBPJF2oRblqJkoX/g==",
++      "license": "(MIT OR EUPL-1.1+)",
++      "dependencies": {
++        "libbase64": "1.3.3",
++        "libmime": "5.4.9",
++        "libqp": "2.1.3"
++      }
++    },
++    "node_modules/mailparser/node_modules/libbase64": {
++      "version": "1.3.3",
++      "resolved": "https://registry.npmjs.org/libbase64/-/libbase64-1.3.3.tgz",
++      "integrity": "sha512-6n4p3TUeQPimN4ANBTYQ5P4IpFx8p6cdanknnOBfw05XGtaG/k1LAtTSu79w7S07D1esy4qUfM8G4qvQncDWcw==",
++      "license": "MIT"
++    },
++    "node_modules/mailparser/node_modules/libmime": {
++      "version": "5.4.9",
++      "resolved": "https://registry.npmjs.org/libmime/-/libmime-5.4.9.tgz",
++      "integrity": "sha512-HKKUqLVU/ndBsAn9nBx6oykz5Tt7QzWkJG86cYvm3ekt5A/LuMR+5AjIr7fKnUg3Y2d8JQhMtQnBLYbh59/bEw==",
++      "license": "MIT",
++      "dependencies": {
++        "encoding-japanese": "2.4.0",
++        "iconv-lite": "0.7.3",
++        "libbase64": "1.3.3",
++        "libqp": "2.1.3"
++      }
++    },
++    "node_modules/mailparser/node_modules/libqp": {
++      "version": "2.1.3",
++      "resolved": "https://registry.npmjs.org/libqp/-/libqp-2.1.3.tgz",
++      "integrity": "sha512-2tRtFndHYRyc6pAuExPbiZbzgwdWp8HIMTE1fLycMwv13YZlN5+DKvgR5WsP1W6vSpGXFuGvV49gteKetlMwLw==",
++      "license": "MIT"
++    },
+     "node_modules/markdown-table": {
+       "version": "3.0.4",
+       "resolved": "https://registry.npmjs.org/markdown-table/-/markdown-table-3.0.4.tgz",
+@@ -7946,9 +7981,9 @@
+       }
+     },
+     "node_modules/nodemailer": {
+-      "version": "10.1.0",
+-      "resolved": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.1.0.tgz",
+-      "integrity": "sha512-fXW8AulB25aOTuwfRYV6lqHyfz2VM4rr4SGXH03mE7x5znEUpzL5mu6anARUpZN7744Ziwkmr4AxSLPJsBQspg==",
++      "version": "10.1.4",
++      "resolved": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.1.4.tgz",
++      "integrity": "sha512-EsMnOR2oRv4LGnWvHgcVYkkQ4O2j8KO4WTw6l+PHR4sOXo8SAgIraxtEnGDmotjbhv0hDsu3IuDIFZm8iXwO4A==",
+       "license": "MIT-0",
+       "engines": {
+         "node": ">=20.0.0"
+@@ -8520,9 +8555,9 @@
+       }
+     },
+     "node_modules/qs": {
+-      "version": "6.16.0",
+-      "resolved": "https://registry.npmjs.org/qs/-/qs-6.16.0.tgz",
+-      "integrity": "sha512-h6fhOIaRrID2CbEY2fqs+7t+UXZo+MLAnU5gRIq85uFtdiUPCdsApMlHhXogKVM4HM2DVbIjGNTTYH2OcmP1vA==",
++      "version": "6.16.1",
++      "resolved": "https://registry.npmjs.org/qs/-/qs-6.16.1.tgz",
++      "integrity": "sha512-5Px6J7rfHBAGUhNQ3es4YzcOdBBw0SDcVtThJml4RdnKw4tKs2epA0kPZ+K8X+WiHktT93RHVcQ/3ym5aTCgtg==",
+       "license": "BSD-3-Clause",
+       "dependencies": {
+         "es-define-property": "^1.0.1",
+@@ -8640,9 +8675,9 @@
+       }
+     },
+     "node_modules/react-router": {
+-      "version": "8.4.0",
+-      "resolved": "https://registry.npmjs.org/react-router/-/react-router-8.4.0.tgz",
+-      "integrity": "sha512-JtydAkBvU9UTEe5qNC+POhu+ZBNM7rlKY2IegwXc7Idj7xfRG16x5RZrw3mju+XlqBxfvb2ky9P3jUp9WyWC1g==",
++      "version": "8.5.1",
++      "resolved": "https://registry.npmjs.org/react-router/-/react-router-8.5.1.tgz",
++      "integrity": "sha512-5u1eQ46QjuXjNfEnLwzrnou1Bm5dquO3xjVYkkMYCudtkicD2AQHtx+fvXzPATtPJx8TW6DR1x1TDRqsfHyZBw==",
+       "license": "MIT",
+       "dependencies": {
+         "@remix-run/route-pattern": "^0.22.1",
+@@ -8652,10 +8687,18 @@
+         "node": ">=22.22.0"
+       },
+       "peerDependencies": {
++        "@types/react": ">=19.2.0",
++        "@types/react-dom": ">=19.2.0",
+         "react": ">=19.2.7",
+         "react-dom": ">=19.2.7"
+       },
+       "peerDependenciesMeta": {
++        "@types/react": {
++          "optional": true
++        },
++        "@types/react-dom": {
++          "optional": true
++        },
+         "react-dom": {
+           "optional": true
+         }
+@@ -10309,9 +10352,9 @@
+       "license": "ISC"
+     },
+     "node_modules/ws": {
+-      "version": "8.21.0",
+-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz",
+-      "integrity": "sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==",
++      "version": "8.23.0",
++      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
++      "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
+       "license": "MIT",
+       "engines": {
+         "node": ">=10.0.0"
+@@ -10455,7 +10498,7 @@
+         "lucide-react": "^1.56.0",
+         "react": "^19.2.6",
+         "react-dom": "^19.2.6",
+-        "react-router": "^8.4.0",
++        "react-router": "8.5.1",
+         "recharts": "^3.10.1",
+         "sonner": "^2.0.8",
+         "tailwind-merge": "^3.7.0",
+--- a/web/package.json
++++ b/web/package.json
+@@ -28,7 +28,7 @@
+     "lucide-react": "^1.56.0",
+     "react": "^19.2.6",
+     "react-dom": "^19.2.6",
+-    "react-router": "^8.4.0",
++    "react-router": "8.5.1",
+     "recharts": "^3.10.1",
+     "sonner": "^2.0.8",
+     "tailwind-merge": "^3.7.0",

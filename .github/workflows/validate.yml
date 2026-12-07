@@ -1,0 +1,49 @@
+name: Validate OpenConnector deployment
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set disposable secrets and validate Compose
+        run: |
+          set -eu
+          export OOMOL_CONNECT_ORIGIN=http://localhost:3000
+          if docker compose --env-file /dev/null config --quiet; then
+            echo "Compose accepted missing secrets" >&2
+            exit 1
+          fi
+          for name in OOMOL_CONNECT_ADMIN_TOKEN OOMOL_CONNECT_RUNTIME_TOKEN OOMOL_CONNECT_ENCRYPTION_KEY; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+            export "$name=$value"
+          done
+          printf '%s\n' 'OOMOL_CONNECT_ORIGIN=http://localhost:3000' >> "$GITHUB_ENV"
+          docker compose -f docker-compose.yaml -f compose.local.yaml config --quiet
+      - name: Build and verify the image
+        run: |
+          set -eu
+          docker compose -f docker-compose.yaml -f compose.local.yaml up --build --wait --wait-timeout 120
+          test "$(docker compose exec -T openconnector id -u)" = 1000
+          docker compose exec -T openconnector npm audit --package-lock-only --omit=dev --audit-level=moderate
+          curl --fail --silent --show-error http://localhost:3000/health >/dev/null
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' http://localhost:3000/api/connections)" = 401
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' http://localhost:3000/v1/actions)" = 401
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request POST http://localhost:3000/mcp)" = 401
+          curl --fail --silent --show-error --header "Authorization: Bearer $OOMOL_CONNECT_RUNTIME_TOKEN" http://localhost:3000/v1/actions >/dev/null
+      - name: Remove test containers and data
+        if: always()
+        run: |
+          if [ -n "${OOMOL_CONNECT_RUNTIME_TOKEN:-}" ]; then
+            docker compose -f docker-compose.yaml -f compose.local.yaml down --volumes
+          fi

@@ -14,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://github.com/oomol-lab/open-connector"><img alt="OpenConnector" src="https://img.shields.io/badge/OpenConnector-self--hosted-7d7fe9"></a>
-  <a href="https://ghcr.io/oomol-lab/open-connector"><img alt="Docker GHCR" src="https://img.shields.io/badge/GHCR-ready-111827"></a>
+  <a href="Dockerfile"><img alt="Docker Build" src="https://img.shields.io/badge/Docker-build-111827"></a>
   <a href="https://coolify.io"><img alt="Coolify" src="https://img.shields.io/badge/Coolify-one--click-38bdf8"></a>
   <img alt="MCP ready" src="https://img.shields.io/badge/MCP-ready-16a34a">
   <img alt="OpenAPI" src="https://img.shields.io/badge/OpenAPI-3.1-6BA539">
@@ -41,7 +41,7 @@ This template is for builders who want the fastest path from GitHub to a running
 - **Persistent runtime data:** Docker volume mounted at `/app/data`, where OpenConnector stores `connect.sqlite`.
 - **OAuth-ready public origin:** `OOMOL_CONNECT_ORIGIN` is wired to the Coolify service URL so provider callbacks resolve correctly.
 - **Agent-safe operations:** configure allowlists, blocklists, runtime tokens, JWT validation, transit file limits, and audit retention from environment variables.
-- **Minimal build risk:** the Compose file pulls the official GHCR image by default, so deployments avoid cloning/building the full monorepo unless you intentionally customize the image.
+- **Patched image:** Compose builds a pinned OpenConnector release with a reviewed dependency patch. The runtime runs as an unprivileged user.
 
 ## What You Get
 
@@ -70,68 +70,63 @@ Use it for AI agent integrations, local-first automation, internal tool calling,
 2. Point Coolify to this repository.
 3. Select **Docker Compose** as the build pack.
 4. Keep `docker-compose.yaml` as the compose file.
-5. Deploy.
-6. Open the generated Coolify URL and sign in with the generated `OOMOL_CONNECT_ADMIN_TOKEN`.
+5. Configure the service domain to use HTTPS. Coolify routes it to port `3000`.
+6. Deploy and use the generated admin token to sign in. Keep the bootstrap runtime token private and create scoped tokens for agents under **Access**.
 
-Coolify detects the variables from `docker-compose.yaml`. The important generated values are:
+Coolify can generate these values. Explicit `OOMOL_CONNECT_*` settings take precedence.
 
 | Variable | Purpose |
 | --- | --- |
-| `SERVICE_URL_OPENCONNECTOR_3000` | Public URL routed by Coolify to container port `3000`. |
-| `SERVICE_REALBASE64_64_OPENCONNECTOR` | Default source for `OOMOL_CONNECT_ENCRYPTION_KEY`. |
-| `SERVICE_PASSWORD_64_OPENCONNECTOR` | Default source for `OOMOL_CONNECT_ADMIN_TOKEN`. |
+| `SERVICE_URL_OPENCONNECTOR_3000` | HTTPS origin routed to container port `3000`. Set `OOMOL_CONNECT_ORIGIN` explicitly if needed. |
+| `SERVICE_REALBASE64_64_OPENCONNECTOR` | Source for `OOMOL_CONNECT_ENCRYPTION_KEY`. |
+| `SERVICE_PASSWORD_64_OPENCONNECTOR` | Source for `OOMOL_CONNECT_ADMIN_TOKEN`. |
+| `SERVICE_PASSWORD_64_OPENCONNECTORRUNTIME` | Source for `OOMOL_CONNECT_RUNTIME_TOKEN`. |
 
-For production, save the generated admin token and encryption key in a password manager. If the encryption key is lost, encrypted credentials in the persistent volume cannot be recovered.
+Use three distinct, randomly generated values of at least 32 characters. The container rejects missing secrets and known placeholders. Store the encryption key separately from the database backup.
+
+### Upgrade an existing Coolify deployment
+
+1. Stop the existing service and back up its data volume. Keep a secure copy of its **current** encryption key. Record the old image digest and Compose settings for rollback.
+2. Identify the exact volume in use. Set `OPEN_CONNECTOR_VOLUME_NAME` to that name in Coolify. Earlier versions used `openconnector-data` by default. Fresh installs use a name derived from the Compose project.
+3. Grant UID/GID `1000:1000` ownership of the existing OpenConnector volume before redeploying. From the Docker host, with the service stopped, mount **that volume** in a temporary container and run the following. Replace the value with the verified existing volume name. Inspecting the volume first avoids creating an empty replacement.
+
+   ```sh
+   OPEN_CONNECTOR_VOLUME_NAME=openconnector-data
+   docker volume inspect "$OPEN_CONNECTOR_VOLUME_NAME" >/dev/null &&
+     docker run --rm --user 0 --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE \
+       --mount "type=volume,src=${OPEN_CONNECTOR_VOLUME_NAME},dst=/data" \
+       node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 \
+       chown -R 1000:1000 /data
+   ```
+
+4. Preserve the current encryption key and set a separate bootstrap runtime token. If the previous instance used a known default key, rotate it with [the upstream key-rotation procedure](https://github.com/oomol-lab/open-connector/blob/v1.11.0/docs/configuration.md) while you still have the original key. Rotate any admin token that used a known default.
+5. Before deployment, review workflows that use provider proxies and explicitly allow only the provider proxies they need. The new default blocks all provider proxies. Standard actions and MCP access still require authorization.
+6. Redeploy. Verify `/health`, admin sign-in, runtime authentication, and an existing connection. If upgrading from a release older than `v1.11.0`, review upstream [provider migration notes](https://github.com/oomol-lab/open-connector/releases/tag/v1.11.0).
 
 ## Local Test
 
-```bash
-cp .env.example .env
-docker compose --env-file .env up
+Copy `.env.example` to `.env`, then generate three separate values with `openssl rand -hex 32` and assign them to the three secret variables. Start the service with a loopback-only port:
+
+```sh
+docker compose -f docker-compose.yaml -f compose.local.yaml up --build
+curl --fail http://localhost:3000/health
 ```
 
-Open:
-
-```text
-http://localhost:3000
-http://localhost:3000/docs
-```
-
-Verify the runtime:
-
-```bash
-curl http://localhost:3000/health
-```
-
-Expected response:
-
-```json
-{ "ok": true }
-```
-
-Run a no-auth action:
-
-```bash
-curl -s -X POST http://localhost:3000/v1/actions/hackernews.get_top_stories \
-  -H 'content-type: application/json' \
-  -d '{"input":{}}'
-```
+The console and API docs are at `http://localhost:3000` and `http://localhost:3000/docs`. Use your runtime token to call actions. Use a separate scoped token for each automation in production.
 
 ## Production Settings
-
-Set these before exposing the service publicly:
 
 | Variable | Recommended value |
 | --- | --- |
 | `OOMOL_CONNECT_ORIGIN` | Your final `https://...` Coolify URL. |
-| `OOMOL_CONNECT_ENCRYPTION_KEY` | Long random secret. Coolify can generate it. |
-| `OOMOL_CONNECT_ADMIN_TOKEN` | Long random admin bearer token. Coolify can generate it. |
-| `OOMOL_CONNECT_RUNTIME_TOKEN` | Optional bootstrap token for `/v1` and `/mcp`; persistent runtime tokens can be created in the console. |
-| `OOMOL_CONNECT_ALLOWED_ACTIONS` | Optional comma-separated allowlist such as `github.*,gmail.search_threads`. |
-| `OOMOL_CONNECT_BLOCKED_ACTIONS` | Optional comma-separated denylist such as `github.delete_repository`. |
-| `OOMOL_CONNECT_ALLOWED_PROXIES` | Optional provider proxy allowlist. |
-| `OOMOL_CONNECT_BLOCKED_PROXIES` | Optional provider proxy denylist, or `*` to disable proxies. |
-| `OOMOL_CONNECT_ALLOW_PRIVATE_NETWORK` | Keep `false` unless this is a single-tenant runtime that must reach private services. |
+| `OOMOL_CONNECT_ENCRYPTION_KEY` | Required random secret. Preserve the existing value when upgrading. |
+| `OOMOL_CONNECT_ADMIN_TOKEN` | Required random admin bearer token. |
+| `OOMOL_CONNECT_RUNTIME_TOKEN` | Required separate bootstrap token for `/v1` and `/mcp`. Set scoped persistent tokens for agents in the console. |
+| `OOMOL_CONNECT_ALLOWED_ACTIONS` | Restrict actions to those your workflows need. |
+| `OOMOL_CONNECT_BLOCKED_ACTIONS` | Extra global denylist. |
+| `OOMOL_CONNECT_ALLOWED_PROXIES` | Comma-separated provider names if a workflow needs proxies. |
+| `OOMOL_CONNECT_BLOCKED_PROXIES` | Defaults to `*`. To allow named proxies, explicitly set this to an empty value and configure the allowlist. |
+| `OOMOL_CONNECT_ALLOW_PRIVATE_NETWORK` | Defaults to `false`. |
 
 When creating OAuth apps in providers such as GitHub, Google, Slack, Notion, HubSpot, or Microsoft, use:
 
@@ -159,21 +154,9 @@ This makes the deployment discoverable by agent platforms and easy to explain in
 
 ## Upgrade Strategy
 
-By default this template uses:
+The Dockerfile verifies the SHA-256 of the source archive for upstream `v1.11.0` and pins the Node base image by digest. It applies `patches/upstream-dependencies.patch` before installing dependencies with `npm ci`. The runtime image contains the upstream license and notices.
 
-```text
-ghcr.io/oomol-lab/open-connector:latest
-```
-
-For a reproducible production deployment, pin `OPEN_CONNECTOR_IMAGE` to a released tag:
-
-```env
-OPEN_CONNECTOR_IMAGE=ghcr.io/oomol-lab/open-connector:v1.2.0
-```
-
-Use `tip` only when you intentionally want the newest upstream `main` build.
-
-The included `Dockerfile` is a lightweight wrapper for teams that want to build and label their own derivative image. The one-click Coolify path uses the published OpenConnector image directly through `docker-compose.yaml`.
+For the next release, update the source revision and checksum, rebase or drop the dependency patch, and review the resolved lockfile with `npm audit --omit=dev`. Verify the image with a disposable data volume before upgrading an existing deployment.
 
 ## Repository Structure
 
@@ -184,6 +167,9 @@ The included `Dockerfile` is a lightweight wrapper for teams that want to build 
 ├── .dockerignore
 ├── .env.example
 ├── Dockerfile
+├── compose.local.yaml
+├── docker/entrypoint.sh
+├── patches/upstream-dependencies.patch
 ├── LICENSE
 ├── README.md
 └── docker-compose.yaml

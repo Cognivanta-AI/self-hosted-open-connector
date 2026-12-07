@@ -1,0 +1,4 @@
+services:
+  openconnector:
+    ports:
+      - "127.0.0.1:${OPEN_CONNECTOR_PORT:-3000}:3000"
